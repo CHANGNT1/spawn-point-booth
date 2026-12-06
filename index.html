@@ -571,7 +571,9 @@
         function renderStampGamertags() {
             if (!isAdmin) return;
             const container = document.getElementById('gamertagButtonsList');
-            const selected = document.getElementById('stampGamertagInput').value.trim().toLowerCase();
+            if (!container) return;
+
+            const selected = (document.getElementById('stampGamertagInput').value || '').trim().toLowerCase();
             const tags = getUniqueLeaderboardGamertags();
 
             if (!tags.length) {
@@ -582,7 +584,7 @@
             container.innerHTML = tags.map(tag => {
                 const isActive = tag.toLowerCase() === selected;
                 return `
-                    <button type="button" onclick="selectStampGamertag(${JSON.stringify(tag)})"
+                    <button type="button" data-gamertag="${escapeHtml(tag)}" onclick="selectStampGamertag(this.dataset.gamertag)"
                         class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${isActive
                             ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
                             : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border-slate-700'}">
@@ -613,7 +615,7 @@
         }
 
         function selectStampGamertag(tag) {
-            if (!isAdmin) return;
+            if (!isAdmin || !tag) return;
             document.getElementById('stampGamertagInput').value = tag;
             renderSelectedGamertagRecords(tag);
 
@@ -647,6 +649,7 @@
             if (!isAdmin) return;
             try {
                 const res = await fetch(STAMP_API_URL);
+                if (!res.ok) return;
                 staffLogs = await res.json();
                 renderStampTable();
             } catch (err) {
@@ -669,7 +672,7 @@
                 return `
                     <tr class="hover:bg-slate-900/50 transition">
                         <td class="py-3.5 px-4 font-bold text-white">
-                            <button type="button" onclick="selectStampGamertag(${JSON.stringify(row.gamertag)})" class="hover:text-amber-400 underline decoration-slate-600 underline-offset-4 transition">
+                            <button type="button" data-gamertag="${escapeHtml(row.gamertag)}" onclick="selectStampGamertag(this.dataset.gamertag)" class="hover:text-amber-400 underline decoration-slate-600 underline-offset-4 transition">
                                 ${escapeHtml(row.gamertag)}
                             </button>
                         </td>
