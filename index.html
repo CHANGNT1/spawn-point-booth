@@ -165,7 +165,10 @@
                         <textarea id="shiftCommentInput" rows="2" placeholder="Write shift notes about this player..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
                     </div>
 
-                    <div class="flex justify-end">
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="exportStampsCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-sm font-semibold border border-slate-700 transition">
+                            Export Stamps CSV
+                        </button>
                         <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition">
                             Save Stamps & Comment
                         </button>
@@ -745,6 +748,28 @@
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
             link.setAttribute("download", "spawn_point_leaderboard.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportStampsCSV() {
+            if (!isAdmin) return;
+            if (!staffLogs.length) {
+                alert("No stamp or shift comment entries saved yet.");
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,Gamertag,Stamp 1,Stamp 2,Stamp 3,Valid for Draw,Shift Comment\n";
+            staffLogs.forEach(row => {
+                const valid = (row.valid_for_draw === 'YES' || (row.stamp_1 && row.stamp_2 && row.stamp_3)) ? 'YES' : 'NO';
+                const safeTag = `"${String(row.gamertag || '').replace(/"/g, '""')}"`;
+                const safeComment = `"${String(row.player_comment || '').replace(/"/g, '""')}"`;
+                csvContent += `${safeTag},${row.stamp_1 ? 'YES' : 'NO'},${row.stamp_2 ? 'YES' : 'NO'},${row.stamp_3 ? 'YES' : 'NO'},${valid},${safeComment}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "spawn_point_stamps_and_comments.csv");
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
