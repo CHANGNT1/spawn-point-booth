@@ -32,7 +32,7 @@ pool.query(`
     else console.log('Scores table verified/created successfully.');
 });
 
-// Automatically verify or create the staff_logs table for stamps & admin-only shift comments
+// Automatically verify or create the staff_logs table when the server starts
 pool.query(`
     CREATE TABLE IF NOT EXISTS staff_logs (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -88,7 +88,7 @@ function computeValidForDraw(s1, s2, s3) {
     return (Boolean(s1) && Boolean(s2) && Boolean(s3)) ? 'YES' : 'NO';
 }
 
-// Get all stamp & shift logs
+// Get all saved stamps & shift comments
 app.get('/api/staff-logs', (req, res) => {
     pool.query('SELECT * FROM staff_logs ORDER BY updated_at DESC, id DESC', (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -96,7 +96,7 @@ app.get('/api/staff-logs', (req, res) => {
     });
 });
 
-// Save or update stamp & shift comment for a gamertag
+// Save or update stamps & shift comment for a gamertag
 app.post('/api/staff-logs', (req, res) => {
     const { gamertag, stamp_1, stamp_2, stamp_3, player_comment } = req.body;
     const cleanTag = gamertag ? String(gamertag).trim() : '';
@@ -127,7 +127,7 @@ app.post('/api/staff-logs', (req, res) => {
     });
 });
 
-// Delete a stamp log entry
+// Delete a stamp & shift comment entry
 app.delete('/api/staff-logs/:id', (req, res) => {
     pool.query('DELETE FROM staff_logs WHERE id = ?', [req.params.id], (err) => {
         if (err) return res.status(500).json({ error: err.message });
