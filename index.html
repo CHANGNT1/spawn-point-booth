@@ -63,9 +63,9 @@
             <button onclick="setCategory('Rocket League: Most Goals (5 Mins)')" class="category-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105 bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-slate-200" data-category="Rocket League: Most Goals (5 Mins)">
                 🔥 RL: Most Goals (5 Mins)
             </button>
-            <!-- Admin-Only Stamp Tracker Tab -->
+            <!-- Admin-Only Stamp & Shift Log Tab -->
             <button id="stampLogTabBtn" onclick="setCategory('STAMP_LOG')" class="admin-only hidden px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105 bg-slate-900 text-amber-400 border border-amber-500/40 hover:bg-slate-800" data-category="STAMP_LOG">
-                🎟️ Stamp & Shift Tracker
+                🎟️ Stamps & Shift Log
             </button>
         </div>
 
@@ -106,106 +106,117 @@
             </div>
         </div>
 
-        <!-- ADMIN-ONLY STAMP & SHIFT TRACKER SECTION -->
+        <!-- ADMIN-ONLY STAMPS & SHIFT LOG SECTION -->
         <div id="stampLogSection" class="admin-only hidden space-y-6">
-            <!-- Clickable Gamertags From Leaderboard Tabs -->
-            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Recorded Leaderboard Players (Click to Select)</h3>
-                        <p class="text-xs text-slate-400">Automatically pulled from all leaderboard tabs. Shows how many categories each name appears in.</p>
-                    </div>
-                    <span id="leaderboardPlayerPoolCount" class="text-xs font-bold text-cyan-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 w-fit">0 Names</span>
-                </div>
-                <div id="clickableGamertagsList" class="flex flex-wrap gap-2 pt-1">
-                    <!-- Populated via JavaScript -->
-                </div>
-            </div>
-
-            <!-- Stamp & Shift Comment Editor -->
-            <div class="bg-slate-900/50 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5">
+            <div class="bg-slate-900/50 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
-                        <h2 class="text-lg font-bold text-amber-400">Stamp Collection & Shift Comment (Admin Only)</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">3 stamps = <span class="text-emerald-400 font-bold">Valid for Draw (YES)</span>. Comments are only visible to admins across shifts.</p>
+                        <h2 class="text-lg font-bold text-amber-400">Admin Stamp Tracker, Fastest Goal & Shift Comments</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">All 3 stamps unlock draw eligibility (<span class="text-emerald-400 font-bold">YES</span>). Notes stay hidden from players and help incoming shifts.</p>
                     </div>
-                    <button type="button" onclick="resetStampForm()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition w-fit">
-                        Clear Selection
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="resetStampForm()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                            Clear Form
+                        </button>
+                        <button type="button" onclick="exportStaffLogCSV()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition">
+                            Export Staff CSV
+                        </button>
+                    </div>
                 </div>
 
-                <form id="staffLogForm" onsubmit="handleStaffLogSubmit(event)" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Selected Gamertag / Player Name *</label>
-                            <select id="logGamertagSelect" onchange="onGamertagSelectChange()" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 mb-2">
-                                <option value="">-- Pick a recorded player name --</option>
-                            </select>
-                            <input type="text" id="logGamertag" required oninput="syncPlayerCategorySummary()" placeholder="Or type / confirm player name" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
-                        </div>
+                <form id="staffLogForm" onsubmit="handleStaffLogSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="hidden" id="staffLogId">
 
-                        <!-- Categories & Count for This Player Name -->
-                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-semibold text-slate-400 uppercase">Leaderboard Categories for Name</span>
-                                <span id="selectedPlayerCategoryCount" class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">0 Categories</span>
-                            </div>
-                            <div id="selectedPlayerCategoriesList" class="text-xs text-slate-300">
-                                Select or enter a player name to view their categories.
-                            </div>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Gamertag *</label>
+                        <input type="text" id="logGamertag" required placeholder="e.g. Striker_MY" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Journal No.</label>
+                        <input type="text" id="logJournalNo" placeholder="e.g. J-104" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Specialised Game Mode</label>
+                        <input type="text" id="logSpecialMode" placeholder="e.g. Kickoff / Rumble" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Specialised Mode (Extra)</label>
+                        <input type="text" id="logSpecialModeExtra" placeholder="e.g. Duo / Modifier" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">FC 26: Goals (6 Mins)</label>
+                        <input type="number" step="any" id="logFcGoals" placeholder="e.g. 5" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">FC 26: Fastest Goal (Sec)</label>
+                        <input type="number" step="any" id="logFcFastest" placeholder="e.g. 14.2" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">RL: Goals (5 Mins)</label>
+                        <input type="number" step="any" id="logRlGoals" placeholder="e.g. 4" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">RL: Fastest Goal (Sec)</label>
+                        <input type="number" step="any" id="logRlFastest" placeholder="e.g. 9.8" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
                     </div>
 
                     <!-- 3-Stamp Checkboxes & Live Draw Status -->
-                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="sm:col-span-2 lg:col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex flex-wrap items-center gap-5 text-sm">
                             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
                                 <input type="checkbox" id="logStamp1" onchange="updateDrawPreview()" class="w-4 h-4 accent-amber-500 rounded">
-                                <span>Stamp 1</span>
+                                <span>Stamp 1 (Registration)</span>
                             </label>
                             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
                                 <input type="checkbox" id="logStamp2" onchange="updateDrawPreview()" class="w-4 h-4 accent-amber-500 rounded">
-                                <span>Stamp 2</span>
+                                <span>Stamp 2 (Achievement)</span>
                             </label>
                             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
                                 <input type="checkbox" id="logStamp3" onchange="updateDrawPreview()" class="w-4 h-4 accent-amber-500 rounded">
-                                <span>Stamp 3</span>
+                                <span>Stamp 3 (Social / Duo)</span>
                             </label>
                         </div>
                         <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                             <span class="text-slate-400">Valid for Draw:</span>
-                            <span id="drawStatusPreview" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">NO (0/3)</span>
+                            <span id="drawStatusPreview" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">NO (0/3 Stamps)</span>
                         </div>
                     </div>
 
-                    <!-- Admin-Only Shift Comment -->
-                    <div>
-                        <label class="block text-xs font-semibold text-amber-400 uppercase mb-1.5">Shift Comment (Admin Only — Hidden from Players)</label>
-                        <input type="text" id="logComment" placeholder="Notes for other shifts about this player..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                    <!-- Shift-to-Shift Admin Comment -->
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label class="block text-xs font-semibold text-amber-400 uppercase mb-1.5">Admin Shift Comment (Hidden from Players)</label>
+                        <input type="text" id="logComment" placeholder="Notes for next shift (e.g. polite regular, re-queued for RL, check stamp 3)" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
                     </div>
 
-                    <div class="flex justify-end">
+                    <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-3">
                         <button type="submit" id="saveStaffLogBtn" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition">
-                            Save Stamps & Comment
+                            Save Stamp & Shift Log
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Recorded Stamps & Shift Comments Table -->
+            <!-- Staff Log Table -->
             <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl">
-                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
-                    <h3 class="text-base font-bold text-white">Player Stamps & Shift Comments</h3>
-                    <span id="staffLogCountBadge" class="px-3 py-1 rounded-full bg-slate-800 text-amber-400 text-xs font-bold border border-slate-700">0 Players</span>
+                <div class="p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="text-base font-bold text-white">Recorded Gamertags, Stamps & Shift Notes</h3>
+                    <span id="staffLogCountBadge" class="px-3 py-1 rounded-full bg-slate-800 text-amber-400 text-xs font-bold border border-slate-700 w-fit">0 Entries</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-900/80">
                                 <th class="py-3.5 px-4">Gamertag</th>
-                                <th class="py-3.5 px-4">Categories</th>
                                 <th class="py-3.5 px-4 text-center">Stamps</th>
-                                <th class="py-3.5 px-4 text-center">Valid for Draw</th>
+                                <th class="py-3.5 px-4 text-center">Draw</th>
+                                <th class="py-3.5 px-4">Fastest / Mode</th>
                                 <th class="py-3.5 px-4">Shift Comment</th>
                                 <th class="py-3.5 px-4 text-center">Actions</th>
                             </tr>
@@ -226,7 +237,7 @@
                 <h3 class="text-lg font-bold text-white">Crew Admin Access</h3>
                 <button onclick="closePinModal()" class="text-slate-400 hover:text-white transition">✕</button>
             </div>
-            <p class="text-xs text-slate-400">Enter your 4-digit crew PIN to unlock score management and the admin Stamp & Shift Tracker.</p>
+            <p class="text-xs text-slate-400">Enter your 4-digit crew PIN to unlock score recording, editing, deletion, and the Stamp & Shift Log.</p>
             <form onsubmit="verifyPin(event)" class="space-y-4">
                 <input type="password" id="pinInput" maxlength="6" required placeholder="Enter PIN" class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-center text-lg tracking-widest font-bold text-white focus:outline-none focus:border-cyan-500">
                 <p id="pinError" class="text-xs text-rose-400 hidden text-center font-semibold">Incorrect PIN. Access denied.</p>
@@ -280,6 +291,8 @@
         let scores = [];
         let staffLogs = [];
         let currentCategory = 'FIFA: Fastest Goal';
+        
+        // isAdmin is a standard variable so refreshing the page auto-logs out back to public view
         let isAdmin = false;
 
         function syncAdminUI() {
@@ -305,7 +318,6 @@
                     container.appendChild(exitBtn);
                 }
                 fetchStaffLogs();
-                renderPlayerPool();
             } else {
                 if (currentCategory === 'STAMP_LOG') {
                     setCategory('FIFA: Fastest Goal');
@@ -369,11 +381,6 @@
                     score: parseFloat(item.score)
                 }));
                 renderApp();
-                if (isAdmin) {
-                    renderPlayerPool();
-                    renderStaffLogs();
-                    syncPlayerCategorySummary();
-                }
             } catch (error) {
                 console.error("Error fetching scores:", error);
             }
@@ -398,7 +405,6 @@
             if (category === 'STAMP_LOG') {
                 document.getElementById('leaderboardSection').classList.add('hidden');
                 document.getElementById('stampLogSection').classList.remove('hidden');
-                renderPlayerPool();
                 fetchStaffLogs();
             } else {
                 document.getElementById('stampLogSection').classList.add('hidden');
@@ -567,105 +573,7 @@
             }
         }
 
-        // --- ADMIN STAMP & SHIFT TRACKER FUNCTIONS ---
-        function getPlayerCategoriesMap() {
-            const map = new Map();
-            scores.forEach(s => {
-                const key = (s.name || '').trim();
-                if (!key) return;
-                if (!map.has(key)) map.set(key, []);
-                map.get(key).push(s.game);
-            });
-            return map;
-        }
-
-        function renderPlayerPool() {
-            const playerMap = getPlayerCategoriesMap();
-            const names = Array.from(playerMap.keys());
-            document.getElementById('leaderboardPlayerPoolCount').innerText = `${names.length} ${names.length === 1 ? 'Name' : 'Names'}`;
-
-            const selectEl = document.getElementById('logGamertagSelect');
-            const currentInputVal = document.getElementById('logGamertag').value.trim();
-            selectEl.innerHTML = `<option value="">-- Pick a recorded player name --</option>` + names.map(n => {
-                const cats = playerMap.get(n);
-                return `<option value="${escapeHtml(n)}" ${n.toLowerCase() === currentInputVal.toLowerCase() ? 'selected' : ''}>${escapeHtml(n)} (${cats.length} ${cats.length === 1 ? 'tab' : 'tabs'})</option>`;
-            }).join('');
-
-            const chipContainer = document.getElementById('clickableGamertagsList');
-            if (names.length === 0) {
-                chipContainer.innerHTML = `<span class="text-xs text-slate-500">No player names recorded in leaderboard tabs yet.</span>`;
-                return;
-            }
-
-            chipContainer.innerHTML = names.map(n => {
-                const cats = playerMap.get(n);
-                const isSelected = n.toLowerCase() === currentInputVal.toLowerCase();
-                return `
-                    <button type="button" onclick="selectPlayerForStamp(${JSON.stringify(n)})"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isSelected
-                            ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
-                            : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border-slate-700'}">
-                        ${escapeHtml(n)} <span class="opacity-75">(${cats.length})</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectPlayerForStamp(name) {
-            document.getElementById('logGamertag').value = name;
-            document.getElementById('logGamertagSelect').value = name;
-
-            const existing = staffLogs.find(l => (l.gamertag || '').toLowerCase() === name.toLowerCase());
-            if (existing) {
-                document.getElementById('logStamp1').checked = Boolean(existing.stamp_1);
-                document.getElementById('logStamp2').checked = Boolean(existing.stamp_2);
-                document.getElementById('logStamp3').checked = Boolean(existing.stamp_3);
-                document.getElementById('logComment').value = existing.player_comment || '';
-            } else {
-                document.getElementById('logStamp1').checked = false;
-                document.getElementById('logStamp2').checked = false;
-                document.getElementById('logStamp3').checked = false;
-                document.getElementById('logComment').value = '';
-            }
-
-            updateDrawPreview();
-            syncPlayerCategorySummary();
-            renderPlayerPool();
-        }
-
-        function onGamertagSelectChange() {
-            const val = document.getElementById('logGamertagSelect').value;
-            if (val) {
-                selectPlayerForStamp(val);
-            } else {
-                syncPlayerCategorySummary();
-            }
-        }
-
-        function syncPlayerCategorySummary() {
-            const name = document.getElementById('logGamertag').value.trim().toLowerCase();
-            const countBadge = document.getElementById('selectedPlayerCategoryCount');
-            const listEl = document.getElementById('selectedPlayerCategoriesList');
-
-            if (!name) {
-                countBadge.innerText = "0 Categories";
-                listEl.innerText = "Select or enter a player name to view their categories.";
-                return;
-            }
-
-            const matching = scores.filter(s => (s.name || '').trim().toLowerCase() === name);
-            const uniqueCategories = [...new Set(matching.map(m => m.game))];
-
-            countBadge.innerText = `${uniqueCategories.length} ${uniqueCategories.length === 1 ? 'Category' : 'Categories'} (${matching.length} ${matching.length === 1 ? 'Entry' : 'Entries'})`;
-            if (uniqueCategories.length === 0) {
-                listEl.innerHTML = `<span class="text-slate-400">Not currently listed in any leaderboard tab.</span>`;
-            } else {
-                listEl.innerHTML = uniqueCategories.map(cat =>
-                    `<span class="inline-block mr-1.5 mb-1 px-2.5 py-0.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700 font-semibold">${escapeHtml(cat)}</span>`
-                ).join('');
-            }
-        }
-
+        // --- ADMIN STAMPS & SHIFT LOG FUNCTIONS ---
         function updateDrawPreview() {
             const s1 = document.getElementById('logStamp1').checked;
             const s2 = document.getElementById('logStamp2').checked;
@@ -674,20 +582,19 @@
             const badge = document.getElementById('drawStatusPreview');
 
             if (count === 3) {
-                badge.textContent = "YES (3/3)";
+                badge.textContent = "YES (3/3 Stamps)";
                 badge.className = "px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
             } else {
-                badge.textContent = `NO (${count}/3)`;
+                badge.textContent = `NO (${count}/3 Stamps)`;
                 badge.className = "px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
             }
         }
 
         function resetStampForm() {
             document.getElementById('staffLogForm').reset();
-            document.getElementById('logGamertagSelect').value = "";
+            document.getElementById('staffLogId').value = "";
+            document.getElementById('saveStaffLogBtn').innerText = "Save Stamp & Shift Log";
             updateDrawPreview();
-            syncPlayerCategorySummary();
-            renderPlayerPool();
         }
 
         async function fetchStaffLogs() {
@@ -704,28 +611,27 @@
         function renderStaffLogs() {
             const tbody = document.getElementById('staffLogTableBody');
             const badge = document.getElementById('staffLogCountBadge');
-            badge.innerText = `${staffLogs.length} ${staffLogs.length === 1 ? 'Player' : 'Players'}`;
+            badge.innerText = `${staffLogs.length} ${staffLogs.length === 1 ? 'Entry' : 'Entries'}`;
 
             if (!staffLogs || staffLogs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500">No stamps or shift comments recorded yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500">No stamp or shift log entries recorded yet.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = staffLogs.map(log => {
                 const isEligible = log.valid_for_draw === 'YES' || (log.stamp_1 && log.stamp_2 && log.stamp_3);
-                const matching = scores.filter(s => (s.name || '').trim().toLowerCase() === (log.gamertag || '').trim().toLowerCase());
-                const uniqueCats = [...new Set(matching.map(m => m.game))];
+                const statsParts = [];
+                if (log.fc_goals !== null && log.fc_goals !== '') statsParts.push(`FC Goals: ${log.fc_goals}`);
+                if (log.fc_fastest !== null && log.fc_fastest !== '') statsParts.push(`FC Fastest: ${log.fc_fastest}s`);
+                if (log.rl_goals !== null && log.rl_goals !== '') statsParts.push(`RL Goals: ${log.rl_goals}`);
+                if (log.rl_fastest !== null && log.rl_fastest !== '') statsParts.push(`RL Fastest: ${log.rl_fastest}s`);
+                if (log.specialised_mode) statsParts.push(`Mode: ${log.specialised_mode}${log.specialised_mode_extra ? ` (${log.specialised_mode_extra})` : ''}`);
 
                 return `
                     <tr class="hover:bg-slate-900/50 transition">
-                        <td class="py-3.5 px-4 font-bold text-white">
-                            <button type="button" onclick="selectPlayerForStamp(${JSON.stringify(log.gamertag)})" class="hover:text-amber-400 underline decoration-slate-600 underline-offset-4 transition">
-                                ${escapeHtml(log.gamertag)}
-                            </button>
-                        </td>
-                        <td class="py-3.5 px-4 text-xs text-slate-300">
-                            <span class="font-bold text-cyan-400">${uniqueCats.length}</span> ${uniqueCats.length === 1 ? 'cat' : 'cats'}:
-                            ${uniqueCats.length ? escapeHtml(uniqueCats.join(', ')) : 'None'}
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-white">${escapeHtml(log.gamertag)}</div>
+                            ${log.journal_no ? `<div class="text-xs text-slate-400">Journal: ${escapeHtml(log.journal_no)}</div>` : ''}
                         </td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap text-xs">
                             <span title="Stamp 1">${log.stamp_1 ? '✅' : '⬜'}</span>
@@ -737,9 +643,10 @@
                                 ${isEligible ? 'YES' : 'NO'}
                             </span>
                         </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-300">${escapeHtml(statsParts.join(' • ') || '-')}</td>
                         <td class="py-3.5 px-4 text-xs text-slate-300 max-w-xs">${escapeHtml(log.player_comment || '-')}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <button onclick="selectPlayerForStamp(${JSON.stringify(log.gamertag)})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold mr-1.5 transition">Edit</button>
+                            <button onclick="editStaffLog(${log.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold mr-1.5 transition">Edit</button>
                             <button onclick="deleteStaffLog(${log.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition">Delete</button>
                         </td>
                     </tr>
@@ -747,12 +654,42 @@
             }).join('');
         }
 
+        function editStaffLog(id) {
+            const log = staffLogs.find(item => item.id === id);
+            if (!log) return;
+
+            document.getElementById('staffLogId').value = log.id;
+            document.getElementById('logGamertag').value = log.gamertag || '';
+            document.getElementById('logJournalNo').value = log.journal_no || '';
+            document.getElementById('logSpecialMode').value = log.specialised_mode || '';
+            document.getElementById('logSpecialModeExtra').value = log.specialised_mode_extra || '';
+            document.getElementById('logFcGoals').value = log.fc_goals ?? '';
+            document.getElementById('logFcFastest').value = log.fc_fastest ?? '';
+            document.getElementById('logRlGoals').value = log.rl_goals ?? '';
+            document.getElementById('logRlFastest').value = log.rl_fastest ?? '';
+            document.getElementById('logStamp1').checked = Boolean(log.stamp_1);
+            document.getElementById('logStamp2').checked = Boolean(log.stamp_2);
+            document.getElementById('logStamp3').checked = Boolean(log.stamp_3);
+            document.getElementById('logComment').value = log.player_comment || '';
+            document.getElementById('saveStaffLogBtn').innerText = "Update Stamp & Shift Log";
+            updateDrawPreview();
+            document.getElementById('staffLogForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
         async function handleStaffLogSubmit(e) {
             e.preventDefault();
             if (!isAdmin) return;
 
             const payload = {
+                id: document.getElementById('staffLogId').value || null,
                 gamertag: document.getElementById('logGamertag').value.trim(),
+                journal_no: document.getElementById('logJournalNo').value.trim(),
+                specialised_mode: document.getElementById('logSpecialMode').value.trim(),
+                specialised_mode_extra: document.getElementById('logSpecialModeExtra').value.trim(),
+                fc_goals: document.getElementById('logFcGoals').value,
+                fc_fastest: document.getElementById('logFcFastest').value,
+                rl_goals: document.getElementById('logRlGoals').value,
+                rl_fastest: document.getElementById('logRlFastest').value,
                 stamp_1: document.getElementById('logStamp1').checked,
                 stamp_2: document.getElementById('logStamp2').checked,
                 stamp_3: document.getElementById('logStamp3').checked,
@@ -766,23 +703,22 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
-                    await fetchStaffLogs();
-                    renderPlayerPool();
+                    resetStampForm();
+                    fetchStaffLogs();
                 }
             } catch (err) {
-                console.error("Error saving stamp log:", err);
+                console.error("Error saving staff log:", err);
             }
         }
 
         async function deleteStaffLog(id) {
             if (!isAdmin) return;
-            if (confirm("Delete this player's stamp and shift comment entry?")) {
+            if (confirm("Delete this staff log entry?")) {
                 try {
                     await fetch(`${STAFF_LOG_URL}/${id}`, { method: 'DELETE' });
-                    await fetchStaffLogs();
-                    renderPlayerPool();
+                    fetchStaffLogs();
                 } catch (err) {
-                    console.error("Error deleting stamp log:", err);
+                    console.error("Error deleting staff log:", err);
                 }
             }
         }
@@ -801,6 +737,22 @@
             document.body.removeChild(link);
         }
 
+        function exportStaffLogCSV() {
+            if (!staffLogs.length) return alert("No staff log entries to export.");
+            let csvContent = "data:text/csv;charset=utf-8,Journal No.,Gamertag,Stamp 1,Stamp 2,Stamp 3,Valid for draw?,Specialised Game Mode,Specialised Game Mode (extra),FC 26 Goals (6 Mins),FC 26 Fastest Goal (Sec),RL Goals (5 Mins),RL Fastest Goal (Sec),Player Comment\n";
+            staffLogs.forEach(r => {
+                const valid = (r.stamp_1 && r.stamp_2 && r.stamp_3) ? 'YES' : 'NO';
+                csvContent += `"${r.journal_no || ''}","${(r.gamertag || '').replace(/"/g, '""')}",${r.stamp_1 ? 'YES' : 'NO'},${r.stamp_2 ? 'YES' : 'NO'},${r.stamp_3 ? 'YES' : 'NO'},"${valid}","${(r.specialised_mode || '').replace(/"/g, '""')}","${(r.specialised_mode_extra || '').replace(/"/g, '""')}",${r.fc_goals ?? ''},${r.fc_fastest ?? ''},${r.rl_goals ?? ''},${r.rl_fastest ?? ''},"${(r.player_comment || '').replace(/"/g, '""')}"\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "SPAWNPOINT_STAFF_LOG.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
             return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -811,4 +763,3 @@
     </script>
 </body>
 </html>
-```[cite: 9]
