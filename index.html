@@ -111,12 +111,12 @@
             <div class="bg-slate-900/50 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5">
                 <div>
                     <h2 class="text-lg font-bold text-amber-400">Admin Stamp Tracker & Shift Comments</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Click any recorded gamertag from the four categories to view their categories & scores, update 3 stamps for draw eligibility, and save admin-only shift comments.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Click any recorded gamertag from the leaderboards OR type a new visitor/player name directly below to give stamps (without adding them to the game leaderboards) and save admin-only shift comments.</p>
                 </div>
 
-                <!-- Clickable Gamertags From the 4 Leaderboard Categories -->
+                <!-- Clickable Gamertags From the 4 Leaderboard Categories + Stamp-Only Entries -->
                 <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-slate-400 uppercase">Recorded Gamertags (Click to Select)</label>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Recorded Names (Click to Select)</label>
                     <div id="gamertagButtonsList" class="flex flex-wrap gap-2">
                         <!-- Populated via JavaScript -->
                     </div>
@@ -126,15 +126,20 @@
                 <div id="selectedGamertagInfoBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2">
                     <div class="text-xs font-semibold text-cyan-400 uppercase">Selected Player Categories & Scores</div>
                     <div id="selectedGamertagRecords" class="text-sm text-slate-400">
-                        Click a gamertag above to see which categories they are in and their time or score.
+                        Click a name above or type a new name below to assign stamps and shift comments.
                     </div>
                 </div>
 
                 <!-- Stamp & Shift Comment Form -->
                 <form id="stampForm" onsubmit="handleStampSubmit(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Gamertag</label>
-                        <input type="text" id="stampGamertagInput" required readonly placeholder="Click a gamertag above" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">Player Name / Gamertag (Select Above or Type New Name)</label>
+                            <button type="button" onclick="clearStampFormForNewName()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
+                                + New Name
+                            </button>
+                        </div>
+                        <input type="text" id="stampGamertagInput" required oninput="handleManualGamertagInput(this.value)" placeholder="Click a name above or type a new name here..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
                     </div>
 
                     <!-- 3 Stamps + Auto Draw Status -->
@@ -556,9 +561,11 @@
         }
 
         // --- ADMIN-ONLY STAMP & SHIFT COMMENT FUNCTIONS ---
-        function getUniqueLeaderboardGamertags() {
+        function getUniqueStampNames() {
             const seen = new Set();
             const list = [];
+
+            // 1. Names from the 4 leaderboard categories
             scores.forEach(s => {
                 const name = (s.name || '').trim();
                 if (!name) return;
@@ -568,6 +575,18 @@
                     list.push(name);
                 }
             });
+
+            // 2. Names added directly to the stamp collection
+            staffLogs.forEach(l => {
+                const name = (l.gamertag || '').trim();
+                if (!name) return;
+                const lower = name.toLowerCase();
+                if (!seen.has(lower)) {
+                    seen.add(lower);
+                    list.push(name);
+                }
+            });
+
             return list;
         }
 
@@ -577,10 +596,10 @@
             if (!container) return;
 
             const selected = (document.getElementById('stampGamertagInput').value || '').trim().toLowerCase();
-            const tags = getUniqueLeaderboardGamertags();
+            const tags = getUniqueStampNames();
 
             if (!tags.length) {
-                container.innerHTML = `<span class="text-xs text-slate-500">No player names recorded in the leaderboards yet.</span>`;
+                container.innerHTML = `<span class="text-xs text-slate-500">No names recorded yet. Type a new name below to start stamp tracking.</span>`;
                 return;
             }
 
@@ -599,15 +618,21 @@
 
         function renderSelectedGamertagRecords(tag) {
             const box = document.getElementById('selectedGamertagRecords');
-            const matches = scores.filter(s => (s.name || '').trim().toLowerCase() === tag.trim().toLowerCase());
+            const clean = (tag || '').trim();
+            if (!clean) {
+                box.innerHTML = `Click a name above or type a new name below to assign stamps and shift comments.`;
+                return;
+            }
+
+            const matches = scores.filter(s => (s.name || '').trim().toLowerCase() === clean.toLowerCase());
 
             if (!matches.length) {
-                box.innerHTML = `<span class="text-slate-400">No leaderboard entries found for <strong>${escapeHtml(tag)}</strong>.</span>`;
+                box.innerHTML = `<span class="text-amber-300 font-semibold">${escapeHtml(clean)}</span> <span class="text-slate-400">— Stamp-only entry (not in game leaderboards).</span>`;
                 return;
             }
 
             box.innerHTML = `
-                <div class="font-bold text-white mb-2">${escapeHtml(tag)} — ${matches.length} ${matches.length === 1 ? 'Category Entry' : 'Category Entries'}</div>
+                <div class="font-bold text-white mb-2">${escapeHtml(clean)} — ${matches.length} ${matches.length === 1 ? 'Category Entry' : 'Category Entries'}</div>
                 <div class="flex flex-wrap gap-2">
                     ${matches.map(m => {
                         const unit = m.game.includes('Fastest Goal') ? 's' : 'Goals';
@@ -615,6 +640,36 @@
                     }).join('')}
                 </div>
             `;
+        }
+
+        function clearStampFormForNewName() {
+            if (!isAdmin) return;
+            const input = document.getElementById('stampGamertagInput');
+            input.value = '';
+            document.getElementById('stamp1Input').checked = false;
+            document.getElementById('stamp2Input').checked = false;
+            document.getElementById('stamp3Input').checked = false;
+            document.getElementById('shiftCommentInput').value = '';
+            updateDrawBadge();
+            renderSelectedGamertagRecords('');
+            renderStampGamertags();
+            input.focus();
+        }
+
+        function handleManualGamertagInput(val) {
+            if (!isAdmin) return;
+            const clean = val.trim();
+            renderSelectedGamertagRecords(clean);
+
+            const saved = staffLogs.find(l => (l.gamertag || '').trim().toLowerCase() === clean.toLowerCase());
+            if (saved) {
+                document.getElementById('stamp1Input').checked = Boolean(saved.stamp_1);
+                document.getElementById('stamp2Input').checked = Boolean(saved.stamp_2);
+                document.getElementById('stamp3Input').checked = Boolean(saved.stamp_3);
+                document.getElementById('shiftCommentInput').value = saved.player_comment || '';
+                updateDrawBadge();
+            }
+            renderStampGamertags();
         }
 
         function selectStampGamertag(tag) {
@@ -655,6 +710,7 @@
                 if (!res.ok) return;
                 staffLogs = await res.json();
                 renderStampTable();
+                renderStampGamertags();
             } catch (err) {
                 console.error("Error fetching staff logs:", err);
             }
